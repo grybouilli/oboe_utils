@@ -5,7 +5,7 @@
 #include <oboe/Oboe.h>
 #include <oboe_utils/player.hpp>
 #include <oboe_utils/recorder.hpp>
-#include <oboe_utils/shared_audio_buffer.hpp>
+#include <oboe_utils/shared_audio_buffer_base.hpp>
 #include <oboe_utils/stream_manipulation.hpp>
 
 namespace obut {
@@ -45,10 +45,12 @@ class IOStreamHandler {
   using Player_t = P<Sample_t>;
   using Recorder_t = R<Sample_t>;
 
+  // The handler borrows the shared buffer (a SharedAudioBuffer or a
+  // SharedProcessedBuffer); the caller owns it and must keep it alive.
   IOStreamHandler(const int32_t dsp_sample_rate, const int32_t dsp_buffer_size,
-                  const size_t ring_buffer_scale = 2)
+                  SharedAudioBufferBase<Sample_t>& shared_buffer)
       : m_dsp_buffer_size{dsp_buffer_size},
-        m_shared_buffer{(size_t)dsp_buffer_size * ring_buffer_scale},
+        m_shared_buffer{shared_buffer},
         m_recorder{1, m_shared_buffer},
         m_player{1, m_shared_buffer} {
     if (m_in_sr = acquire_audio_stream(m_in_builder, oboe::Direction::Input,
@@ -166,7 +168,7 @@ class IOStreamHandler {
   int32_t m_dsp_buffer_size;
   oboe::ManagedStream m_instream, m_outstream;
   oboe::AudioStreamBuilder m_in_builder, m_out_builder;
-  SharedAudioBuffer<Sample_t> m_shared_buffer;
+  SharedAudioBufferBase<Sample_t>& m_shared_buffer;
   Recorder_t m_recorder;
   Player_t m_player;
 };

@@ -20,7 +20,9 @@ void intHandler(int dummy) { keepRunning = false; }
 
 int main() {
   signal(SIGINT, intHandler);
-  obut::IOStreamHandler<oboe::AudioFormat::Float> io_streams(44000, 128, 4);
+  obut::SharedAudioBuffer<float> shared_buffer(44000 * 128 * 4);
+  obut::IOStreamHandler<oboe::AudioFormat::Float> io_streams(44000, 128,
+                                                             shared_buffer);
 
   io_streams.start_streams();
   char letter;

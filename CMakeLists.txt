@@ -7,7 +7,7 @@ project(oboe_utils
 )
 
 option(BUILD_DOCS "Build and Install Documents (Requires Doxygen)" OFF)
-option(BUILD_EXAMPLE_APP "Build example passthrough app" OFF)
+option(BUILD_EXAMPLE_APPS "Build example apps (passthrough and lowpass)" OFF)
 option(${PROJECT_NAME}_BUILD_TESTING "Build and run tests" OFF)
 
 ## Make sure that custom modules like FindXYZ are found
@@ -43,10 +43,13 @@ if(PROJECT_NAME STREQUAL PROJECT_NAME AND BUILD_DOCS)
   endif()
 endif()
 
-if(BUILD_EXAMPLE_APP)
+if(BUILD_EXAMPLE_APPS)
   set(PASSTHROUGH_APP_BIN passthrough_app)
   add_executable(${PASSTHROUGH_APP_BIN} src/example_app.cpp)
   target_link_libraries(${PASSTHROUGH_APP_BIN} PRIVATE ${PROJECT_NAME})
+  set(LOWPASS_APP_BIN lowpass_app)
+  add_executable(${LOWPASS_APP_BIN} src/lowpass_app.cpp)
+  target_link_libraries(${LOWPASS_APP_BIN} PRIVATE ${PROJECT_NAME})
 endif()
 
 ## Testing

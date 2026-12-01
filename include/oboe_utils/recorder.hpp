@@ -11,7 +11,7 @@
 #include <vector>
 
 #include <oboe/Oboe.h>
-#include <oboe_utils/shared_audio_buffer.hpp>
+#include <oboe_utils/shared_audio_buffer_base.hpp>
 
 namespace obut {
 /////
@@ -21,7 +21,7 @@ namespace obut {
 template <typename AudioSampleType>
 class Recorder : public oboe::AudioStreamDataCallback {
  public:
-  Recorder(int32_t channels, SharedAudioBuffer<AudioSampleType>& buffer)
+  Recorder(int32_t channels, SharedAudioBufferBase<AudioSampleType>& buffer)
       : m_channels{channels}, m_buffer{buffer} {}
 
   oboe::DataCallbackResult onAudioReady(oboe::AudioStream* /*stream*/,
@@ -36,6 +36,6 @@ class Recorder : public oboe::AudioStreamDataCallback {
 
  private:
   int32_t m_channels;
-  SharedAudioBuffer<AudioSampleType>& m_buffer;
+  SharedAudioBufferBase<AudioSampleType>& m_buffer;
 };
 }
