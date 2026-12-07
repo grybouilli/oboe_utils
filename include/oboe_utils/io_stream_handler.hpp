@@ -120,14 +120,20 @@ class IOStreamHandler {
 
   bool stop_input_stream() {
     auto r1 = m_instream->stop(1'000'000'000);
-    
-    return r1;
+    if (r1 != oboe::Result::OK) {
+      fprintf(stderr, "Stop failed: in=%s\n", oboe::convertToText(r1));
+      return false;
+    }
+    return true;
   }
 
   bool stop_output_stream() {
     auto r1 = m_outstream->stop(1'000'000'000);
-
-    return r1;
+    if (r1 != oboe::Result::OK) {
+      fprintf(stderr, "Stop failed: out=%s\n", oboe::convertToText(r1));
+      return false;
+    }
+    return true;
   }
 
   bool stop_streams() {
