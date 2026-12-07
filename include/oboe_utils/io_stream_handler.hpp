@@ -91,15 +91,16 @@ class IOStreamHandler {
   const int32_t& get_in_sr() const { return m_in_sr; }
   const int32_t& get_out_sr() const { return m_out_sr; }
 
-  bool start_streams() {
-    // Make sure the buffer is clean before anything runs
-    m_shared_buffer.clear();
-
+  bool start_input_stream() {
     auto r = m_instream->start(1'000'000'000);  // 1 s timeout
     if (r != oboe::Result::OK) {
       fprintf(stderr, "Input start failed: %s\n", oboe::convertToText(r));
       return false;
     }
+    return true;
+  }
+
+  bool start_output_stream(){
     r = m_outstream->start(1'000'000'000);
     if (r != oboe::Result::OK) {
       fprintf(stderr, "Output start failed: %s\n", oboe::convertToText(r));
@@ -108,16 +109,35 @@ class IOStreamHandler {
     return true;
   }
 
-  bool stop_streams() {
+  bool start_streams() {
+    // Make sure the buffer is clean before anything runs
+    m_shared_buffer.clear();
+
+    auto in_ret = start_input_stream();
+
+    return in_ret && start_output_stream();
+  }
+
+  bool stop_input_stream() {
+    auto r1 = m_instream->stop(1'000'000'000);
+    
+    return r1;
+  }
+
+  bool stop_output_stream() {
     auto r1 = m_outstream->stop(1'000'000'000);
-    auto r2 = m_instream->stop(1'000'000'000);
+
+    return r1;
+  }
+
+  bool stop_streams() {
+    auto r1 = stop_input_stream();
+    auto r2 = stop_output_stream();
     if (r1 != oboe::Result::OK || r2 != oboe::Result::OK) {
       fprintf(stderr, "Stop failed: out=%s in=%s\n", oboe::convertToText(r1),
               oboe::convertToText(r2));
       return false;
     }
-    // Both streams are Stopped here, so no callback is touching the buffer
-    m_shared_buffer.clear();
     return true;
   }
 
