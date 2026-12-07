@@ -139,7 +139,7 @@ class IOStreamHandler {
   bool stop_streams() {
     auto r1 = stop_input_stream();
     auto r2 = stop_output_stream();
-    if (r1 != oboe::Result::OK || r2 != oboe::Result::OK) {
+    if (!r1 || !r2 ) {
       fprintf(stderr, "Stop failed: out=%s in=%s\n", oboe::convertToText(r1),
               oboe::convertToText(r2));
       return false;
