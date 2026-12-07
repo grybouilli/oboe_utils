@@ -101,7 +101,7 @@ class IOStreamHandler {
   }
 
   bool start_output_stream(){
-    r = m_outstream->start(1'000'000'000);
+    auto r = m_outstream->start(1'000'000'000);
     if (r != oboe::Result::OK) {
       fprintf(stderr, "Output start failed: %s\n", oboe::convertToText(r));
       return false;
