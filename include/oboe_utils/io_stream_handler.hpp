@@ -48,14 +48,14 @@ class IOStreamHandler {
   // The handler borrows the shared buffer (a SharedAudioBuffer or a
   // SharedProcessedBuffer); the caller owns it and must keep it alive.
   IOStreamHandler(const int32_t dsp_sample_rate, const int32_t dsp_buffer_size,
-                  SharedAudioBufferBase<Sample_t>& shared_buffer)
+                  SharedAudioBufferBase<Sample_t>& shared_buffer, oboe::SharingMode mode = oboe::SharingMode::Exclusive)
       : m_dsp_buffer_size{dsp_buffer_size},
         m_shared_buffer{shared_buffer},
         m_recorder{1, m_shared_buffer},
         m_player{1, m_shared_buffer} {
     if (m_in_sr = acquire_audio_stream(m_in_builder, oboe::Direction::Input,
                                        oboe::PerformanceMode::LowLatency,
-                                       oboe::SharingMode::Exclusive, AF,
+                                       mode, AF,
                                        oboe::ChannelCount::Mono);
         m_in_sr < 0) {
       fprintf(stderr, "Could not acquire input stream\n");
@@ -63,7 +63,7 @@ class IOStreamHandler {
 
     if (m_out_sr = acquire_audio_stream(m_out_builder, oboe::Direction::Output,
                                         oboe::PerformanceMode::LowLatency,
-                                        oboe::SharingMode::Exclusive, AF,
+                                        mode, AF,
                                         oboe::ChannelCount::Mono);
         m_out_sr < 0) {
       fprintf(stderr, "Could not acquire output stream\n");
