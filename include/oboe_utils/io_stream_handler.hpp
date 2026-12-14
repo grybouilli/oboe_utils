@@ -48,23 +48,22 @@ class IOStreamHandler {
   // The handler borrows the shared buffer (a SharedAudioBuffer or a
   // SharedProcessedBuffer); the caller owns it and must keep it alive.
   IOStreamHandler(const int32_t dsp_sample_rate, const int32_t dsp_buffer_size,
-                  SharedAudioBufferBase<Sample_t>& shared_buffer, oboe::SharingMode mode = oboe::SharingMode::Exclusive)
+                  SharedAudioBufferBase<Sample_t>& shared_buffer,
+                  oboe::SharingMode mode = oboe::SharingMode::Exclusive)
       : m_dsp_buffer_size{dsp_buffer_size},
         m_shared_buffer{shared_buffer},
         m_recorder{1, m_shared_buffer},
         m_player{1, m_shared_buffer} {
     if (m_in_sr = acquire_audio_stream(m_in_builder, oboe::Direction::Input,
-                                       oboe::PerformanceMode::LowLatency,
-                                       mode, AF,
-                                       oboe::ChannelCount::Mono);
+                                       oboe::PerformanceMode::LowLatency, mode,
+                                       AF, oboe::ChannelCount::Mono);
         m_in_sr < 0) {
       fprintf(stderr, "Could not acquire input stream\n");
     }
 
     if (m_out_sr = acquire_audio_stream(m_out_builder, oboe::Direction::Output,
-                                        oboe::PerformanceMode::LowLatency,
-                                        mode, AF,
-                                        oboe::ChannelCount::Mono);
+                                        oboe::PerformanceMode::LowLatency, mode,
+                                        AF, oboe::ChannelCount::Mono);
         m_out_sr < 0) {
       fprintf(stderr, "Could not acquire output stream\n");
     }
@@ -91,6 +90,22 @@ class IOStreamHandler {
   const int32_t& get_in_sr() const { return m_in_sr; }
   const int32_t& get_out_sr() const { return m_out_sr; }
 
+  bool set_input_device(int id) {
+    auto stopped = stop_input_stream();
+    m_instream->close();
+
+    m_in_builder.setDeviceId(id);
+    return stopped && create_streams(m_dsp_buffer_size, m_dsp_buffer_size);
+  }
+
+  bool set_output_device(int id) {
+    auto stopped = stop_output_stream();
+    m_outstream->close();
+
+    m_out_builder.setDeviceId(id);
+    return stopped && create_streams(m_dsp_buffer_size, m_dsp_buffer_size);
+  }
+
   bool start_input_stream() {
     auto r = m_instream->start(1'000'000'000);  // 1 s timeout
     if (r != oboe::Result::OK) {
@@ -100,7 +115,7 @@ class IOStreamHandler {
     return true;
   }
 
-  bool start_output_stream(){
+  bool start_output_stream() {
     auto r = m_outstream->start(1'000'000'000);
     if (r != oboe::Result::OK) {
       fprintf(stderr, "Output start failed: %s\n", oboe::convertToText(r));
@@ -177,6 +192,15 @@ class IOStreamHandler {
               oboe::convertToText(out_buf_result.error()));
       return false;
     }
+
+    printf("IN  dev=%d rate=%d ch=%d fmt=%d api=%d\n",
+           m_instream->getDeviceId(), m_instream->getSampleRate(),
+           m_instream->getChannelCount(), (int)m_instream->getFormat(),
+           (int)m_instream->getAudioApi());
+    printf("OUT dev=%d rate=%d ch=%d fmt=%d api=%d\n",
+           m_outstream->getDeviceId(), m_outstream->getSampleRate(),
+           m_outstream->getChannelCount(), (int)m_outstream->getFormat(),
+           (int)m_outstream->getAudioApi());
 
     return true;
   }
